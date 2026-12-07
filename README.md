@@ -21,7 +21,7 @@ The paper also describes tools this notebook does **not** use, all available in 
 - **Steering and enhanced sampling**: bias potentials applied while sampling, for physical geometry, chosen conformations, or rare states and free energies. The notebook's physicality step is a check after sampling, not steering.
 - **Context parallelism**: one system split over several GPUs, up to about 16,000 residues. Colab gives one GPU, so the notebook stops well short of that.
 
-On top of BioEmu2's own output, the notebook adds plots of Cα RMSD and radius of gyration over the ensemble, 3D views with py3Dmol, a zip of everything, and step 8, a check of whether a protein–protein interface is *consistent* across the ensemble, set beside MD of the same complex.
+On top of BioEmu2's own output, the notebook adds plots of Cα RMSD and radius of gyration over the ensemble, 3D views with py3Dmol, a zip of everything, step 8, a check of whether a protein–protein interface is *consistent* across the ensemble, set beside MD of the same complex, and step 9, the same two ensembles put through [DynaPIN](https://github.com/CSB-KaracaLab/DynaPIN).
 
 ## How to use it
 
@@ -58,6 +58,14 @@ The second example is one BioEmu2 does **not** resolve: RalA with the C3bot1 exo
 In 2A9K every BioEmu2 sample is in contact and every one passes the physicality checks, yet no residue pair is shared by more than 6 of the 50: the partner is placed somewhere different each time. Looking only at the structures, or at physicality, would not reveal it.
 
 Step 8's viewer shows the same thing in space: superposed on RalA, C3bot1 sits a median 54 Å from where the first sample put it, against 3 Å across the MD frames. If you already know one contact of such an interface, contact conditioning (see above) is the tool BioEmu2 offers for it; the notebook does not use it.
+
+## The same comparison through DynaPIN
+
+Step 9 runs [DynaPIN](https://github.com/CSB-KaracaLab/DynaPIN), our tool for dynamic protein interfaces, on the BioEmu2 ensemble and on the DynaBench frames of the same complex, and sets its tables side by side: the DockQ, interface RMSD and fraction of native contacts of every sample and frame, the hydrogen bonds, salt bridges and hydrophobic contacts and how often each one is there, and the residues DynaPIN places at the interface (core, rim, support).
+
+The two runs are prepared the same way so that they can be compared. The two chains of step 8 are kept, the BioEmu2 residues take the MD's chain letters and residue numbers, and hydrogens are rebuilt on both with OpenMM at pH 7 in the Amber14 force field, because BioEmu2 writes heavy atoms only. The first DynaBench frame is the reference of both runs, so every sample and every frame is scored against the same structure. On the first 20 samples of our 50-sample runs, the 2A9K MD frames keep a median DockQ of 0.82 while the BioEmu2 samples have 0.01 and none is acceptable by the CAPRI criteria; for 1KKL, where the MD interface itself moves (median DockQ 0.49), 2 of 20 samples are acceptable.
+
+DynaPIN is installed from its repository (pinned to commit `c9f05f6`, 24 November 2026) into a Python environment of its own, so that it cannot disturb the packages BioEmu2 pins. FoldX is not installed, so the per-residue energies are left out. With your own input there is no MD: DynaPIN then runs on the BioEmu2 ensemble alone, with the first physical sample as the reference. If you use this step, cite Barlas AB, Özsan A, Prévost C, Sacquin-Mora S, Karaca E, *DynaPIN: A Tool for Characterizing Dynamic Protein Interfaces*, Journal of Molecular Biology 438 (2026) 169942, [doi:10.1016/j.jmb.2026.169942](https://doi.org/10.1016/j.jmb.2026.169942).
 
 ## Benchmark data
 
